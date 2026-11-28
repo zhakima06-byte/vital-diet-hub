@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { ArrowRight, CalendarDays } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { AppShell, MedicalDisclaimer } from "@/components/AppShell";
 import { FermentationMethod } from "@/components/FermentationMethod";
 import { recipeCategories, recipes, type RecipeCategory } from "@/data/recettes";
@@ -28,6 +30,12 @@ function RecettesPage() {
         <h1 className="text-3xl font-semibold">Recettes</h1>
         <p className="mt-2 text-muted-foreground">Bibliothèque culinaire et nutritionnelle : ouvrez une recette pour voir sa fiche complète.</p>
       </header>
+      <section className="mb-8 border-y border-border py-6">
+        <p className="mb-2 text-sm font-semibold text-tone-blue">Programme hebdomadaire</p>
+        <h2 className="text-2xl font-semibold">Menus diabétiques</h2>
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">7 journées variées pour adultes avec diabète de type 2, avec recettes, portions indicatives et conseils à individualiser.</p>
+        <Button asChild className="mt-4"><Link to="/recettes/menus-diabetiques/programme-7-jours"><CalendarDays />Programme 7 jours<ArrowRight /></Link></Button>
+      </section>
       {collections.map((col) => {
         const list = recipes.filter((r) => r.collection === col && (cat === "Toutes" || r.category === cat));
         return (

@@ -32,6 +32,7 @@ import { Route as MaladiesSlugRouteImport } from './routes/maladies.$slug'
 import { Route as NutrimentsZincRouteImport } from './routes/nutriments.zinc'
 import { Route as RecettesIndexRouteImport } from './routes/recettes.index'
 import { Route as RecettesIdRouteImport } from './routes/recettes.$id'
+import { Route as RecettesMenusDiabetiquesRouteImport } from './routes/recettes.menus-diabetiques'
 import { Route as RegimesIndexRouteImport } from './routes/regimes.index'
 import { Route as RegimesSlugRouteImport } from './routes/regimes.$slug'
 import { Route as CompositionNutritionnelleMinerauxIndexRouteImport } from './routes/composition-nutritionnelle.mineraux.index'
@@ -48,6 +49,7 @@ import { Route as CompositionNutritionnelleMinerauxPotassiumRouteImport } from '
 import { Route as CompositionNutritionnelleMinerauxSeleniumRouteImport } from './routes/composition-nutritionnelle.mineraux.selenium'
 import { Route as CompositionNutritionnelleMinerauxSodiumRouteImport } from './routes/composition-nutritionnelle.mineraux.sodium'
 import { Route as CompositionNutritionnelleMinerauxZincRouteImport } from './routes/composition-nutritionnelle.mineraux.zinc'
+import { Route as RecettesMenusDiabetiquesProgramme7JoursRouteImport } from './routes/recettes.menus-diabetiques.programme-7-jours'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -167,6 +169,12 @@ const RecettesIdRoute = RecettesIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => RecettesRoute,
 } as any)
+const RecettesMenusDiabetiquesRoute =
+  RecettesMenusDiabetiquesRouteImport.update({
+    id: '/menus-diabetiques',
+    path: '/menus-diabetiques',
+    getParentRoute: () => RecettesRoute,
+  } as any)
 const RegimesIndexRoute = RegimesIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -261,6 +269,12 @@ const CompositionNutritionnelleMinerauxZincRoute =
     path: '/zinc',
     getParentRoute: () => CompositionNutritionnelleMinerauxRoute,
   } as any)
+const RecettesMenusDiabetiquesProgramme7JoursRoute =
+  RecettesMenusDiabetiquesProgramme7JoursRouteImport.update({
+    id: '/programme-7-jours',
+    path: '/programme-7-jours',
+    getParentRoute: () => RecettesMenusDiabetiquesRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -281,6 +295,7 @@ export interface FileRoutesByFullPath {
   '/maladies/$slug': typeof MaladiesSlugRoute
   '/nutriments/zinc': typeof NutrimentsZincRoute
   '/recettes/$id': typeof RecettesIdRoute
+  '/recettes/menus-diabetiques': typeof RecettesMenusDiabetiquesRouteWithChildren
   '/regimes/$slug': typeof RegimesSlugRoute
   '/calculateurs/': typeof CalculateursIndexRoute
   '/composition-nutritionnelle/': typeof CompositionNutritionnelleIndexRoute
@@ -301,6 +316,7 @@ export interface FileRoutesByFullPath {
   '/composition-nutritionnelle/mineraux/selenium': typeof CompositionNutritionnelleMinerauxSeleniumRoute
   '/composition-nutritionnelle/mineraux/sodium': typeof CompositionNutritionnelleMinerauxSodiumRoute
   '/composition-nutritionnelle/mineraux/zinc': typeof CompositionNutritionnelleMinerauxZincRoute
+  '/recettes/menus-diabetiques/programme-7-jours': typeof RecettesMenusDiabetiquesProgramme7JoursRoute
   '/composition-nutritionnelle/mineraux/': typeof CompositionNutritionnelleMinerauxIndexRoute
 }
 export interface FileRoutesByTo {
@@ -315,6 +331,7 @@ export interface FileRoutesByTo {
   '/maladies/$slug': typeof MaladiesSlugRoute
   '/nutriments/zinc': typeof NutrimentsZincRoute
   '/recettes/$id': typeof RecettesIdRoute
+  '/recettes/menus-diabetiques': typeof RecettesMenusDiabetiquesRouteWithChildren
   '/regimes/$slug': typeof RegimesSlugRoute
   '/calculateurs': typeof CalculateursIndexRoute
   '/composition-nutritionnelle': typeof CompositionNutritionnelleIndexRoute
@@ -335,6 +352,7 @@ export interface FileRoutesByTo {
   '/composition-nutritionnelle/mineraux/selenium': typeof CompositionNutritionnelleMinerauxSeleniumRoute
   '/composition-nutritionnelle/mineraux/sodium': typeof CompositionNutritionnelleMinerauxSodiumRoute
   '/composition-nutritionnelle/mineraux/zinc': typeof CompositionNutritionnelleMinerauxZincRoute
+  '/recettes/menus-diabetiques/programme-7-jours': typeof RecettesMenusDiabetiquesProgramme7JoursRoute
   '/composition-nutritionnelle/mineraux': typeof CompositionNutritionnelleMinerauxIndexRoute
 }
 export interface FileRoutesById {
@@ -357,6 +375,7 @@ export interface FileRoutesById {
   '/maladies/$slug': typeof MaladiesSlugRoute
   '/nutriments/zinc': typeof NutrimentsZincRoute
   '/recettes/$id': typeof RecettesIdRoute
+  '/recettes/menus-diabetiques': typeof RecettesMenusDiabetiquesRouteWithChildren
   '/regimes/$slug': typeof RegimesSlugRoute
   '/calculateurs/': typeof CalculateursIndexRoute
   '/composition-nutritionnelle/': typeof CompositionNutritionnelleIndexRoute
@@ -377,6 +396,7 @@ export interface FileRoutesById {
   '/composition-nutritionnelle/mineraux/selenium': typeof CompositionNutritionnelleMinerauxSeleniumRoute
   '/composition-nutritionnelle/mineraux/sodium': typeof CompositionNutritionnelleMinerauxSodiumRoute
   '/composition-nutritionnelle/mineraux/zinc': typeof CompositionNutritionnelleMinerauxZincRoute
+  '/recettes/menus-diabetiques/programme-7-jours': typeof RecettesMenusDiabetiquesProgramme7JoursRoute
   '/composition-nutritionnelle/mineraux/': typeof CompositionNutritionnelleMinerauxIndexRoute
 }
 export interface FileRouteTypes {
@@ -400,6 +420,7 @@ export interface FileRouteTypes {
     | '/maladies/$slug'
     | '/nutriments/zinc'
     | '/recettes/$id'
+    | '/recettes/menus-diabetiques'
     | '/regimes/$slug'
     | '/calculateurs/'
     | '/composition-nutritionnelle/'
@@ -420,6 +441,7 @@ export interface FileRouteTypes {
     | '/composition-nutritionnelle/mineraux/selenium'
     | '/composition-nutritionnelle/mineraux/sodium'
     | '/composition-nutritionnelle/mineraux/zinc'
+    | '/recettes/menus-diabetiques/programme-7-jours'
     | '/composition-nutritionnelle/mineraux/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -434,6 +456,7 @@ export interface FileRouteTypes {
     | '/maladies/$slug'
     | '/nutriments/zinc'
     | '/recettes/$id'
+    | '/recettes/menus-diabetiques'
     | '/regimes/$slug'
     | '/calculateurs'
     | '/composition-nutritionnelle'
@@ -454,6 +477,7 @@ export interface FileRouteTypes {
     | '/composition-nutritionnelle/mineraux/selenium'
     | '/composition-nutritionnelle/mineraux/sodium'
     | '/composition-nutritionnelle/mineraux/zinc'
+    | '/recettes/menus-diabetiques/programme-7-jours'
     | '/composition-nutritionnelle/mineraux'
   id:
     | '__root__'
@@ -475,6 +499,7 @@ export interface FileRouteTypes {
     | '/maladies/$slug'
     | '/nutriments/zinc'
     | '/recettes/$id'
+    | '/recettes/menus-diabetiques'
     | '/regimes/$slug'
     | '/calculateurs/'
     | '/composition-nutritionnelle/'
@@ -495,6 +520,7 @@ export interface FileRouteTypes {
     | '/composition-nutritionnelle/mineraux/selenium'
     | '/composition-nutritionnelle/mineraux/sodium'
     | '/composition-nutritionnelle/mineraux/zinc'
+    | '/recettes/menus-diabetiques/programme-7-jours'
     | '/composition-nutritionnelle/mineraux/'
   fileRoutesById: FileRoutesById
 }
@@ -675,6 +701,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecettesIdRouteImport
       parentRoute: typeof RecettesRoute
     }
+    '/recettes/menus-diabetiques': {
+      id: '/recettes/menus-diabetiques'
+      path: '/menus-diabetiques'
+      fullPath: '/recettes/menus-diabetiques'
+      preLoaderRoute: typeof RecettesMenusDiabetiquesRouteImport
+      parentRoute: typeof RecettesRoute
+    }
     '/regimes/': {
       id: '/regimes/'
       path: '/'
@@ -786,6 +819,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/composition-nutritionnelle/mineraux/zinc'
       preLoaderRoute: typeof CompositionNutritionnelleMinerauxZincRouteImport
       parentRoute: typeof CompositionNutritionnelleMinerauxRoute
+    }
+    '/recettes/menus-diabetiques/programme-7-jours': {
+      id: '/recettes/menus-diabetiques/programme-7-jours'
+      path: '/programme-7-jours'
+      fullPath: '/recettes/menus-diabetiques/programme-7-jours'
+      preLoaderRoute: typeof RecettesMenusDiabetiquesProgramme7JoursRouteImport
+      parentRoute: typeof RecettesMenusDiabetiquesRoute
     }
   }
 }
@@ -917,13 +957,30 @@ const MaladiesRouteWithChildren = MaladiesRoute._addFileChildren(
   MaladiesRouteChildren,
 )
 
+interface RecettesMenusDiabetiquesRouteChildren {
+  RecettesMenusDiabetiquesProgramme7JoursRoute: typeof RecettesMenusDiabetiquesProgramme7JoursRoute
+}
+
+const RecettesMenusDiabetiquesRouteChildren: RecettesMenusDiabetiquesRouteChildren =
+  {
+    RecettesMenusDiabetiquesProgramme7JoursRoute:
+      RecettesMenusDiabetiquesProgramme7JoursRoute,
+  }
+
+const RecettesMenusDiabetiquesRouteWithChildren =
+  RecettesMenusDiabetiquesRoute._addFileChildren(
+    RecettesMenusDiabetiquesRouteChildren,
+  )
+
 interface RecettesRouteChildren {
   RecettesIdRoute: typeof RecettesIdRoute
+  RecettesMenusDiabetiquesRoute: typeof RecettesMenusDiabetiquesRouteWithChildren
   RecettesIndexRoute: typeof RecettesIndexRoute
 }
 
 const RecettesRouteChildren: RecettesRouteChildren = {
   RecettesIdRoute: RecettesIdRoute,
+  RecettesMenusDiabetiquesRoute: RecettesMenusDiabetiquesRouteWithChildren,
   RecettesIndexRoute: RecettesIndexRoute,
 }
 

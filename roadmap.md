@@ -14,3 +14,5 @@
 - [x] Menus : programme végétarien 7 jours (profils lacto-ovo/lacto/ovo/végétalien, remplacer un aliment, vue semaine)
 - Module « Diurétiques » hors périmètre NutriSanté : destiné à une autre application.
 - [x] Bibliothèque Recettes avec fiches individuelles
+
+- [ ] Ajouter Recettes > Menus diabétiques > Programme 7 jours : 28 repas détaillés, estimations partagées, remplacements comparables, PDF/impression et validation ordinateur/téléphone.
