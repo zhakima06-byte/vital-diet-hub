@@ -15,3 +15,4 @@
 - Use the shared mineral table and reference-percentage helper for mineral sheets; keep serving bases explicit so mass, volume and salt servings cannot be confused.
 - Keep fermentation recipe data and preparation parameters in one shared module; the recipe gallery and dialogs present the same records to avoid conflicting salt bases.
 - Recipes live in src/data/recettes.ts grouped by `collection`; shared collection content in `collectionInfo`; /recettes lists, /recettes/$id renders the fiche — add recipes as data only.
+- Keep the diabetes example program in src/data/diabeticMenus.ts and calculate ingredient totals with the shared menu engine; replacements compare with the original meal to prevent cumulative drift, and the read-only PDF sheet exports the displayed choices with a separate safety page to avoid overlapping text.
