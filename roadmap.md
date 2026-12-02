@@ -16,3 +16,5 @@
 - [x] Bibliothèque Recettes avec fiches individuelles
 
 - [x] Ajouter Recettes > Menus diabétiques > Programme 7 jours : 28 repas détaillés, estimations partagées, remplacements comparables, PDF/impression et validation ordinateur/téléphone.
+
+- [ ] Ajouter Recettes > Mes collations saines : 40 photos et fiches, données USDA vérifiées, recherche/filtres, portions, favoris, PDF/impression et ajout au journal ; vérifier ordinateur/téléphone.
