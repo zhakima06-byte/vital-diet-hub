@@ -1,66 +1,96 @@
 import { snackIngredients } from "@/data/snackIngredients";
 import type { SnackRecipe } from "@/data/collations";
+import { itemTotaux, zero } from "@/lib/menuGenerator";
 
 export const snackNutrientKeys = ["kcal", "proteines", "glucides", "lipides", "fibres", "sodium", "potassium", "phosphore"] as const;
 export type SnackNutrientKey = (typeof snackNutrientKeys)[number];
-/** null = donnée indisponible pour au moins un ingrédient. */
+/** null = donnée indisponible pour au moins un ingrédient ; ne jamais afficher un total partiel comme complet. */
 export type SnackNutrition = Record<SnackNutrientKey, number | null>;
-type Raw = Exclude<SnackNutrientKey, "kcal">;
-const raw: Raw[] = ["proteines", "glucides", "lipides", "fibres", "sodium", "potassium", "phosphore"];
 
-/** Valeurs pour une portion, calculées à partir des grammes exacts de la recette. Énergie : Atwater 4/4/9 comme le moteur des menus. */
 export function nutritionPerPortion(r: SnackRecipe): SnackNutrition {
-  const out = {} as SnackNutrition;
-  for (const k of raw) {
-    let sum = 0, ok = true;
-    for (const i of r.ingredients) {
-      const v = snackIngredients[i.ingredientId]?.per100g[k];
-      if (typeof v !== "number") { ok = false; break; }
-      sum += (v * i.grammes) / 100;
+  const total = zero();
+  const missing = new Set<SnackNutrientKey>();
+  for (const i of r.ingredients) {
+    const values = snackIngredients[i.ingredientId]?.per100g ?? {};
+    const t = itemTotaux(i.ingredientId, i.grammes, values);
+    for (const k of snackNutrientKeys) {
+      const available = k === "kcal"
+        ? [values.proteines, values.glucides, values.lipides].every(v => typeof v === "number")
+        : typeof values[k] === "number";
+      if (!available) missing.add(k);
+      total[k] += t[k];
     }
-    out[k] = ok ? sum / r.portions : null;
   }
-  const { proteines: p, glucides: g, lipides: l } = out;
-  out.kcal = p === null || g === null || l === null ? null : p * 4 + g * 4 + l * 9;
-  return out;
+  return Object.fromEntries(snackNutrientKeys.map(k => [k, missing.has(k) ? null : total[k] / r.portions])) as SnackNutrition;
 }
 
-export const missingIngredients = (r: SnackRecipe) =>
-  r.ingredients.filter((i) => Object.keys(snackIngredients[i.ingredientId]?.per100g ?? {}).length === 0).map((i) => snackIngredients[i.ingredientId]?.nom ?? i.ingredientId);
+export const missingIngredients = (r: SnackRecipe) => r.ingredients.filter(i =>
+  snackNutrientKeys.filter(k => k !== "kcal").some(k => typeof snackIngredients[i.ingredientId]?.per100g[k] !== "number")
+).map(i => snackIngredients[i.ingredientId]?.nom ?? i.ingredientId);
 
-export const scaleGrams = (grammes: number, from: number, to: number) => Math.round(((grammes * to) / from) * 10) / 10;
+export const scaleGrams = (g: number, from: number, to: number) => Math.round(g * to / from * 10) / 10;
 export const portionWeight = (r: SnackRecipe) => r.ingredients.reduce((s, i) => s + i.grammes, 0) / r.portions;
+export const formatNutrient = (n: number | null, unit: string) => n === null ? "Indisponible" : `${(Math.round(n * 10) / 10).toLocaleString("fr-FR")} ${unit}`;
+
+/** Substitutions culinaires seulement : ni équivalence nutritionnelle ni adaptation médicale. */
+export const snackSubstitutions: Record<string, string[]> = {
+  pomme: ["poire"], poire: ["pomme"], noix: ["amande"], amande: ["noix"],
+  fraise: ["framboise", "myrtille"], framboise: ["fraise", "myrtille"], myrtille: ["fraise", "framboise"],
+  mangue: ["kiwi"], kiwi: ["mangue"], "fromage-blanc": ["yaourt"],
+};
+export function substituteSnack(r: SnackRecipe, replacements: Record<number, string>): SnackRecipe {
+  return { ...r, ingredients: r.ingredients.map((i, index) => {
+    const id = replacements[index];
+    return id && snackSubstitutions[i.ingredientId]?.includes(id) ? { ...i, ingredientId: id } : i;
+  }) };
+}
 
 export type ProfileId = "general" | "diabete" | "hypertension" | "mrc" | "goutte" | "surpoids" | "sport" | "vegetarien" | "sans-lactose";
 export type ProfileVerdict = { status: "repere" | "adapter" | "indisponible"; text: string };
-
 export const profiles: { id: ProfileId; label: string; rule: string }[] = [
-  { id: "general", label: "Population générale", rule: "Recette équilibrée à intégrer dans la journée." },
-  { id: "diabete", label: "Diabète", rule: "Repère : ≤ 30 g de glucides et ≥ 3 g de fibres par portion." },
-  { id: "hypertension", label: "Hypertension artérielle", rule: "Repère : ≤ 300 mg de sodium par portion." },
-  { id: "mrc", label: "Maladie rénale chronique", rule: "Teneurs modérées : ≤ 250 mg de potassium et ≤ 150 mg de phosphore par portion — toujours à valider selon DFG, kaliémie et phosphatémie." },
-  { id: "goutte", label: "Hyperuricémie et goutte", rule: "Repère : sans viande, poisson ni fruit de mer ; teneurs en purines non disponibles." },
-  { id: "surpoids", label: "Surpoids et obésité", rule: "Repère : ≤ 200 kcal par portion." },
-  { id: "sport", label: "Nutrition sportive", rule: "Repère : ≥ 10 g de protéines ou ≥ 30 g de glucides par portion." },
-  { id: "vegetarien", label: "Alimentation végétarienne", rule: "Sans viande ni poisson." },
-  { id: "sans-lactose", label: "Alimentation sans lactose", rule: "Sans lait, yaourt ni fromage dans la recette." },
+  { id: "general", label: "Population générale", rule: "Portions indicatives à intégrer aux repas de la journée. Vérifier allergies et tolérance." },
+  { id: "diabete", label: "Diabète", rule: "Comparer les glucides par portion avec l’objectif fixé par votre équipe soignante, le traitement et les autres repas." },
+  { id: "hypertension", label: "Hypertension artérielle", rule: "Comparer le sodium par portion avec votre objectif quotidien ; vérifier le sel des produits utilisés." },
+  { id: "mrc", label: "Maladie rénale chronique", rule: "Aucune adaptation automatique au DFG, à la kaliémie ou à la phosphatémie. Les limites par collation doivent être fixées par l’équipe soignante." },
+  { id: "goutte", label: "Hyperuricémie et goutte", rule: "Purines non disponibles : aucune recette n’est validée automatiquement. Faire vérifier notamment le thon et le poulet." },
+  { id: "surpoids", label: "Surpoids et obésité", rule: "Comparer l’énergie par portion avec votre programme quotidien ; une collation n’est pas systématiquement nécessaire." },
+  { id: "sport", label: "Nutrition sportive", rule: "Recettes sportives à choisir selon l’effort, les repas et la tolérance digestive, sans apport garanti pour tous." },
+  { id: "vegetarien", label: "Alimentation végétarienne", rule: "Recettes sans viande ni poisson ; peuvent contenir œufs et laitages." },
+  { id: "sans-lactose", label: "Alimentation sans lactose", rule: "Recettes sans ingrédient laitier. Vérifier les étiquettes et les traces ; ce filtre ne certifie pas l’absence d’allergènes." },
 ];
-
-const ingredientRecords = (r: SnackRecipe) => r.ingredients.map((i) => snackIngredients[i.ingredientId]);
-const byValue = (v: number | null, ok: boolean, text: string): ProfileVerdict =>
-  v === null ? { status: "indisponible", text: "Données nutritionnelles incomplètes : vérification impossible." } : ok ? { status: "repere", text } : { status: "adapter", text: "Ne respecte pas ce repère : portion ou recette à adapter." };
 
 export function evaluateProfile(r: SnackRecipe, id: ProfileId): ProfileVerdict {
   const n = nutritionPerPortion(r);
+  const medical = (text: string, values: (number | null)[]): ProfileVerdict => ({
+    status: values.some(v => v === null) ? "indisponible" : "adapter",
+    text: values.some(v => v === null) ? "Données incomplètes : validation nutritionnelle impossible." : text,
+  });
   switch (id) {
-    case "general": return { status: "repere", text: "Peut s’intégrer à une alimentation variée." };
-    case "diabete": return n.glucides === null || n.fibres === null ? byValue(null, false, "") : byValue(n.glucides, n.glucides <= 30 && n.fibres >= 3, "Respecte le repère de glucides et de fibres ; à adapter au traitement.");
-    case "hypertension": return byValue(n.sodium, (n.sodium ?? 1e9) <= 300, "Respecte le repère de sodium.");
-    case "mrc": return n.potassium === null || n.phosphore === null ? byValue(null, false, "") : byValue(n.potassium, n.potassium <= 250 && n.phosphore <= 150, "Teneurs modérées, à valider individuellement par l’équipe soignante.");
-    case "goutte": return ingredientRecords(r).every((x) => x?.vegetarian) ? { status: "repere", text: "Sans viande, poisson ni fruit de mer ; purines non chiffrées." } : { status: "adapter", text: "Contient viande ou poisson : portion à faire valider." };
-    case "surpoids": return byValue(n.kcal, (n.kcal ?? 1e9) <= 200, "Respecte le repère énergétique.");
-    case "sport": return n.proteines === null || n.glucides === null ? byValue(null, false, "") : byValue(n.proteines, n.proteines >= 10 || n.glucides >= 30, "Apport utile autour de l’effort, selon les besoins.");
-    case "vegetarien": return ingredientRecords(r).every((x) => x?.vegetarian) ? { status: "repere", text: "Sans viande ni poisson." } : { status: "adapter", text: "Contient viande ou poisson." };
-    case "sans-lactose": return ingredientRecords(r).some((x) => x?.lactose) ? { status: "adapter", text: "Contient un produit laitier." } : { status: "repere", text: "Sans produit laitier dans la recette." };
+    case "general": return { status: "repere", text: "Portion indicative ; vérifier les allergies et les apports de la journée." };
+    case "diabete": return medical(`Glucides : ${formatNutrient(n.glucides, "g")} ; fibres : ${formatNutrient(n.fibres, "g")}. À valider selon le traitement.`, [n.glucides, n.fibres]);
+    case "hypertension": return medical(`Sodium : ${formatNutrient(n.sodium, "mg")}. À comparer à votre objectif prescrit.`, [n.sodium]);
+    case "mrc": return medical(`Potassium : ${formatNutrient(n.potassium, "mg")} ; phosphore : ${formatNutrient(n.phosphore, "mg")}. Validation rénale individuelle nécessaire.`, [n.potassium, n.phosphore, n.proteines, n.sodium]);
+    case "goutte": return { status: "indisponible", text: `Purines non disponibles. ${r.ingredients.some(i => ["thon", "poulet"].includes(i.ingredientId)) ? "Contient thon ou poulet : choix à faire valider." : "Sans viande ni poisson ne signifie pas adapté à la goutte."}` };
+    case "surpoids": return medical(`Énergie : ${formatNutrient(n.kcal, "kcal")}. À comparer à votre programme individuel.`, [n.kcal]);
+    case "sport": return medical(`Protéines : ${formatNutrient(n.proteines, "g")} ; glucides : ${formatNutrient(n.glucides, "g")}. À adapter à l’effort.`, [n.proteines, n.glucides]);
+    case "vegetarien": return r.ingredients.every(i => snackIngredients[i.ingredientId]?.vegetarian === true) ? { status: "repere", text: "Sans viande ni poisson." } : { status: "adapter", text: "Contient viande ou poisson, ou un ingrédient non vérifié." };
+    case "sans-lactose": return r.ingredients.every(i => snackIngredients[i.ingredientId]?.lactose === false) ? { status: "repere", text: "Sans ingrédient laitier ; vérifier les étiquettes et les traces." } : { status: "adapter", text: "Contient un produit laitier ou un ingrédient non vérifié." };
   }
+}
+
+export type SnackLimits = Partial<Record<SnackNutrientKey, number>>;
+/** Compare uniquement aux limites saisies ; ne déduit jamais une prescription des analyses. */
+export function matchesSnackLimits(r: SnackRecipe, limits: SnackLimits): boolean {
+  const n = nutritionPerPortion(r);
+  return snackNutrientKeys.every(k => {
+    const limit = limits[k];
+    const value = n[k];
+    return limit === undefined || (Number.isFinite(limit) && limit >= 0 && value !== null && value <= limit);
+  });
+}
+
+export function matchesSnackProfile(r: SnackRecipe, profile: ProfileId): boolean {
+  if (profile === "vegetarien" || profile === "sans-lactose") return evaluateProfile(r, profile).status === "repere";
+  if (profile === "sport") return r.category === "sportives";
+  return true; // un profil médical affiche les recettes à examiner, jamais une liste présumée adaptée
 }

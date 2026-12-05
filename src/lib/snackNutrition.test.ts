@@ -1,36 +1,58 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { snacks, getSnack } from "@/data/collations";
+import { snackIngredients } from "@/data/snackIngredients";
 import { snackImages } from "@/data/snackImages";
-import { evaluateProfile, nutritionPerPortion, scaleGrams } from "@/lib/snackNutrition";
+import { itemTotaux } from "@/lib/menuGenerator";
+import { evaluateProfile, matchesSnackLimits, nutritionPerPortion, scaleGrams, substituteSnack } from "@/lib/snackNutrition";
 
-test("40 collations, 10 par catégorie, chacune avec sa propre photo", () => {
+function recipe(id: string) { const r = getSnack(id); assert.ok(r); return r; }
+test("40 collations : dix dans chacune des quatre catégories", () => {
   assert.equal(snacks.length, 40);
-  for (const c of ["sucrees", "salees", "sportives", "equilibrees"]) assert.equal(snacks.filter((s) => s.category === c).length, 10);
-  const photos = snacks.map((s) => snackImages[s.id]);
-  assert.ok(photos.every(Boolean));
+  assert.equal(new Set(snacks.map(s => s.id)).size, 40);
+  for (const c of ["sucrees", "salees", "sportives", "equilibrees"]) assert.equal(snacks.filter(s => s.category === c).length, 10);
+});
+test("chaque recette dispose d’une photo distincte", () => {
+  const photos = snacks.map(r => snackImages[r.id]);
+  assert.ok(photos.every(p => typeof p === "string" && p.length > 0));
   assert.equal(new Set(photos).size, 40);
 });
-
-test("calcul par portion à partir des grammes USDA", () => {
-  const n = nutritionPerPortion(getSnack("yaourt-fruits-rouges")!);
-  // 125 g yaourt + 50 g fraise + 50 g framboise
-  assert.equal(n.proteines!.toFixed(2), (6.5625 + 0.335 + 0.6).toFixed(2));
-  assert.equal(Math.round(n.sodium!), 89);
+test("calcul par portion à partir des grammes USDA réels", () => {
+  const n = nutritionPerPortion(recipe("yaourt-fruits-rouges"));
+  assert.equal(n.proteines, 6.5625 + 0.335 + 0.6);
+  assert.equal(n.sodium, 88.5);
 });
-
-test("ingrédient sans donnée : valeurs signalées indisponibles", () => {
-  const n = nutritionPerPortion(getSnack("fromage-blanc-fruits")!);
-  assert.equal(n.kcal, null);
-  assert.equal(evaluateProfile(getSnack("fromage-blanc-fruits")!, "diabete").status, "indisponible");
+test("énergie et nutriments réutilisent le moteur partagé", () => {
+  const i = snackIngredients["amande"]; assert.ok(i);
+  const n = nutritionPerPortion({ ...recipe("fruits-amandes"), portions: 1, ingredients: [{ ingredientId: "amande", grammes: 15 }] });
+  assert.deepEqual(n, itemTotaux("amande", 15, i.per100g));
+  assert.equal(itemTotaux("banane", 100).kcal, 1.1 * 4 + 20 * 4 + 0.3 * 9);
 });
-
-test("profils : végétarien et sans lactose", () => {
-  assert.equal(evaluateProfile(getSnack("tartine-thon-crudites")!, "vegetarien").status, "adapter");
-  assert.equal(evaluateProfile(getSnack("smoothie-fraise-yaourt")!, "sans-lactose").status, "adapter");
-  assert.equal(evaluateProfile(getSnack("salade-fruits")!, "sans-lactose").status, "repere");
+test("ingrédient sans référence : aucun total incomplet présenté comme complet", () => {
+  const r = recipe("fromage-blanc-fruits");
+  assert.equal(nutritionPerPortion(r).kcal, null);
+  assert.equal(evaluateProfile(r, "diabete").status, "indisponible");
 });
-
-test("recalcul des quantités selon les portions", () => {
-  assert.equal(scaleGrams(40, 2, 3), 60);
+test("profils alimentaires vérifiés sur les ingrédients", () => {
+  assert.equal(evaluateProfile(recipe("tartine-thon-crudites"), "vegetarien").status, "adapter");
+  assert.equal(evaluateProfile(recipe("smoothie-fraise-yaourt"), "sans-lactose").status, "adapter");
+  assert.equal(evaluateProfile(recipe("salade-fruits"), "sans-lactose").status, "repere");
 });
+test("aucune pathologie n’est approuvée automatiquement", () => {
+  for (const r of snacks) for (const p of ["diabete", "hypertension", "mrc", "goutte"] as const) assert.notEqual(evaluateProfile(r, p).status, "repere");
+});
+test("limites rénales saisies et données manquantes", () => {
+  const r = recipe("fruits-amandes"), n = nutritionPerPortion(r);
+  assert.ok(n.potassium !== null);
+  assert.equal(matchesSnackLimits(r, { potassium: n.potassium }), true);
+  assert.equal(matchesSnackLimits(r, { potassium: n.potassium - 1 }), false);
+  assert.equal(matchesSnackLimits(recipe("fromage-blanc-fruits"), { potassium: 1000 }), false);
+});
+test("substitution : quantités préservées, calculs actualisés, source inconnue refusée", () => {
+  const r = recipe("fromage-blanc-fruits");
+  const changed = substituteSnack(r, { 0: "yaourt" });
+  assert.equal(changed.ingredients[0]?.grammes, 125);
+  assert.ok(nutritionPerPortion(changed).kcal !== null);
+  assert.equal(substituteSnack(r, { 0: "inconnu" }).ingredients[0]?.ingredientId, "fromage-blanc");
+});
+test("recalcul du nombre de portions", () => { assert.equal(scaleGrams(40, 2, 3), 60); });

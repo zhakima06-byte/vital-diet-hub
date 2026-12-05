@@ -37,9 +37,9 @@ function RecettesPage() {
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">7 journées variées pour adultes avec diabète de type 2, avec recettes, portions indicatives et conseils à individualiser.</p>
         <Button asChild className="mt-4"><Link to="/recettes/menus-diabetiques/programme-7-jours"><CalendarDays />Programme 7 jours<ArrowRight /></Link></Button>
       </section>
-      <section className="mb-10 overflow-hidden rounded-3xl border border-border bg-card md:grid md:grid-cols-2">
+      <section className="mb-10 border-b border-border pb-6 md:grid md:grid-cols-2 md:gap-6">
         <img src={snackImages["verrine-yaourt-fruits-rouges-chia"]} alt="Verrine de yaourt aux fruits rouges" width={1024} height={768} loading="lazy" className="aspect-[4/3] h-full w-full object-cover" />
-        <div className="p-6"><p className="mb-2 text-sm font-semibold text-tone-green">40 recettes illustrées</p>
+        <div className="py-5 md:py-0"><p className="mb-2 text-sm font-semibold text-tone-green">40 recettes illustrées</p>
           <h2 className="text-2xl font-semibold">Mes collations saines</h2>
           <p className="mt-2 text-sm text-muted-foreground">Collations sucrées, salées, sportives et équilibrées, avec quantités, valeurs par portion, favoris, PDF et filtres par profil.</p>
           <Button asChild className="mt-4"><Link to="/recettes/collations"><Apple />Découvrir les collations<ArrowRight /></Link></Button></div>

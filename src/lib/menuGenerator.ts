@@ -8,7 +8,7 @@
  * approchent simultanément les cibles caloriques ET de macronutriments.
  */
 import { getFood, type FoodItem } from "@/data/foods";
-import { fromLocalFood } from "@/lib/nutritionSources";
+import { fromLocalFood, type Per100g } from "@/lib/nutritionSources";
 import type { NutritionResult, ProfilNutritionnel } from "@/lib/nutrition";
 
 export type MealKey = "petit-dejeuner" | "dejeuner" | "collation" | "diner";
@@ -169,8 +169,8 @@ const per100 = (id: string) => {
   return f ? fromLocalFood(f).per100g : {};
 };
 
-export function itemTotaux(foodId: string, grammes: number): Totaux {
-  const p = per100(foodId);
+export function itemTotaux(foodId: string, grammes: number, verifiedValues?: Per100g): Totaux {
+  const p = verifiedValues ?? per100(foodId);
   const k = grammes / 100;
   const prot = (p.proteines ?? 0) * k;
   const gluc = (p.glucides ?? 0) * k;

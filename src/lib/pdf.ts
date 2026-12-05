@@ -5,6 +5,23 @@ export async function exportElementToPdf(element: HTMLElement, fileName: string)
     import("jspdf"),
   ]);
 
+  // Les feuilles déclarant leurs pages gardent chaque bloc intact et identique sur mobile et ordinateur.
+  const pages = Array.from(element.querySelectorAll<HTMLElement>("[data-pdf-page]"));
+  if (pages.length > 0) {
+    await Promise.all(Array.from(element.querySelectorAll("img")).map(img => img.decode().catch(() => undefined)));
+    const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+    for (const [index, page] of pages.entries()) {
+      const canvas = await html2canvas(page, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
+      if (index > 0) pdf.addPage();
+      const width = pdf.internal.pageSize.getWidth() - 16;
+      const height = pdf.internal.pageSize.getHeight() - 16;
+      const ratio = Math.min(width / canvas.width, height / canvas.height);
+      pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 8, 8, canvas.width * ratio, canvas.height * ratio);
+    }
+    pdf.save(fileName);
+    return;
+  }
+
   const canvas = await html2canvas(element, {
     scale: 2,
     useCORS: true,
