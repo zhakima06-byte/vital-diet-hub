@@ -17,4 +17,5 @@
 
 - [x] Ajouter Recettes > Menus diabétiques > Programme 7 jours : 28 repas détaillés, estimations partagées, remplacements comparables, PDF/impression et validation ordinateur/téléphone.
 
-- [ ] Ajouter Recettes > Mes collations saines : 40 photos et fiches, données USDA vérifiées, recherche/filtres, portions, favoris, PDF/impression et ajout au journal ; vérifier ordinateur/téléphone.
+- [x] Ajouter Recettes > Mes collations saines : 40 photos et fiches, données USDA vérifiées, recherche/filtres, portions, favoris, PDF/impression et ajout au journal ; vérifier ordinateur/téléphone.
+- [ ] Compléter les valeurs du fromage blanc exact : référence nutritionnelle vérifiée du produit manquante ; aucune estimation inventée. Une substitution par le yaourt USDA permet le recalcul.
